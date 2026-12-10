@@ -1,12 +1,27 @@
 'use client';
 
 import { ReportStatusBadge } from '@/components/reports/report-status';
+import { Dropdown, type DropdownOption } from '@/components/ui/dropdown';
 import { getReportDownloadUrl } from '@/services/reports-api';
 import type {
   ReportFormat,
   ReportItem,
   ReportStatus,
 } from '@/types/report.types';
+
+const STATUS_OPTIONS: DropdownOption<ReportStatus | ''>[] = [
+  { value: '', label: 'All Statuses' },
+  { value: 'PENDING', label: 'Pending' },
+  { value: 'PROCESSING', label: 'Processing' },
+  { value: 'COMPLETED', label: 'Completed' },
+  { value: 'FAILED', label: 'Failed' },
+];
+
+const FORMAT_FILTER_OPTIONS: DropdownOption<ReportFormat | ''>[] = [
+  { value: '', label: 'All Formats' },
+  { value: 'CSV', label: 'CSV' },
+  { value: 'PDF', label: 'PDF' },
+];
 
 interface ReportsTableProps {
   reports: ReportItem[];
@@ -41,7 +56,7 @@ export function ReportsTable({
 }: ReportsTableProps) {
   return (
     <section className="rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-200 px-6 py-4 dark:border-zinc-800">
+      <div className="flex flex-col gap-3 border-b border-zinc-200 px-4 py-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-6 dark:border-zinc-800">
         <div>
           <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
             Requested Reports
@@ -52,40 +67,30 @@ export function ReportsTable({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <select
-            aria-label="Filter by status"
+        <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:items-center">
+          <Dropdown
+            ariaLabel="Filter by status"
+            size="sm"
             value={statusFilter}
-            onChange={(e) =>
-              onStatusFilterChange(e.target.value as ReportStatus | '')
-            }
-            className="rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-xs text-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
-          >
-            <option value="">All Statuses</option>
-            <option value="PENDING">Pending</option>
-            <option value="PROCESSING">Processing</option>
-            <option value="COMPLETED">Completed</option>
-            <option value="FAILED">Failed</option>
-          </select>
+            options={STATUS_OPTIONS}
+            onChange={onStatusFilterChange}
+            className="sm:w-36"
+          />
 
-          <select
-            aria-label="Filter by format"
+          <Dropdown
+            ariaLabel="Filter by format"
+            size="sm"
             value={formatFilter}
-            onChange={(e) =>
-              onFormatFilterChange(e.target.value as ReportFormat | '')
-            }
-            className="rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-xs text-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
-          >
-            <option value="">All Formats</option>
-            <option value="CSV">CSV</option>
-            <option value="PDF">PDF</option>
-          </select>
+            options={FORMAT_FILTER_OPTIONS}
+            onChange={onFormatFilterChange}
+            className="sm:w-32"
+          />
 
           <button
             type="button"
             onClick={onRefresh}
             disabled={loading}
-            className="rounded-lg border border-zinc-300 px-3 py-1.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
+            className="h-8 rounded-lg border border-zinc-300 px-3 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
           >
             {loading ? 'Refreshing...' : 'Refresh'}
           </button>
@@ -107,8 +112,63 @@ export function ReportsTable({
           No reports found. Submit the form above to generate your first report.
         </div>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+        <>
+          <div className="divide-y divide-zinc-200 md:hidden dark:divide-zinc-800">
+            {reports.map((report) => {
+              const isReady = report.status === 'COMPLETED';
+              return (
+                <div key={report.id} className="space-y-3 p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="truncate font-medium text-zinc-900 dark:text-zinc-100">
+                        {report.name}
+                      </div>
+                      <div className="font-mono text-xs text-zinc-400">
+                        {report.id.slice(0, 8)}
+                      </div>
+                    </div>
+                    <span className="shrink-0 rounded border border-zinc-300 px-2 py-0.5 font-mono text-xs font-medium text-zinc-700 dark:border-zinc-700 dark:text-zinc-300">
+                      {report.format}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <ReportStatusBadge
+                      status={report.status}
+                      errorMessage={report.errorMessage}
+                    />
+                    <span className="text-xs text-zinc-500 dark:text-zinc-400">
+                      {report.storageType} ·{' '}
+                      {new Date(report.createdAt).toLocaleString()}
+                    </span>
+                  </div>
+
+                  <div>
+                    {isReady ? (
+                      <a
+                        href={getReportDownloadUrl(report.id)}
+                        download={report.fileName ?? undefined}
+                        className="inline-flex w-full items-center justify-center rounded-lg bg-zinc-900 px-3 py-2 text-xs font-medium text-white transition hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
+                      >
+                        Download
+                      </a>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled
+                        className="inline-flex w-full cursor-not-allowed items-center justify-center rounded-lg border border-zinc-200 px-3 py-2 text-xs font-medium text-zinc-400 dark:border-zinc-800 dark:text-zinc-600"
+                      >
+                        Download
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="hidden overflow-x-auto md:block">
+            <table className="w-full text-left text-sm">
             <thead className="border-b border-zinc-200 bg-zinc-50 text-xs uppercase text-zinc-500 dark:border-zinc-800 dark:bg-zinc-950/50 dark:text-zinc-400">
               <tr>
                 <th className="px-6 py-3 font-medium">Name</th>
@@ -177,6 +237,7 @@ export function ReportsTable({
             </tbody>
           </table>
         </div>
+        </>
       )}
 
       {totalPages > 1 && (

@@ -1,7 +1,13 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
+import { Dropdown, type DropdownOption } from '@/components/ui/dropdown';
 import type { CreateReportPayload, ReportFormat } from '@/types/report.types';
+
+const FORMAT_OPTIONS: DropdownOption<ReportFormat>[] = [
+  { value: 'CSV', label: 'CSV' },
+  { value: 'PDF', label: 'PDF' },
+];
 
 interface ReportFormProps {
   submitting: boolean;
@@ -73,8 +79,8 @@ export function ReportForm({ submitting, onSubmit }: ReportFormProps) {
         Reports are generated asynchronously in the background.
       </p>
 
-      <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="sm:col-span-2">
+      <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-12 lg:items-end">
+        <div className="sm:col-span-2 lg:col-span-4">
           <label
             htmlFor="report-name"
             className="block text-sm font-medium text-zinc-700 dark:text-zinc-300"
@@ -89,45 +95,34 @@ export function ReportForm({ submitting, onSubmit }: ReportFormProps) {
             placeholder="e.g. Monthly Users Report"
             maxLength={255}
             disabled={submitting}
-            className="mt-1.5 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-400"
+            className="mt-1.5 h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-900 outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-400"
           />
         </div>
 
-        <div>
+        <div className="lg:col-span-2">
           <label
             htmlFor="report-format"
             className="block text-sm font-medium text-zinc-700 dark:text-zinc-300"
           >
             Format
           </label>
-          <select
-            id="report-format"
-            value={format}
-            onChange={(e) => setFormat(e.target.value as ReportFormat)}
-            disabled={submitting}
-            className="mt-1.5 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-400"
-          >
-            <option value="CSV">CSV</option>
-            <option value="PDF">PDF</option>
-          </select>
+          <div className="mt-1.5">
+            <Dropdown
+              id="report-format"
+              value={format}
+              options={FORMAT_OPTIONS}
+              onChange={setFormat}
+              disabled={submitting}
+            />
+          </div>
         </div>
 
-        <div className="flex items-end">
-          <button
-            type="submit"
-            disabled={submitting}
-            className="w-full rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
-          >
-            {submitting ? 'Queueing...' : 'Generate Report'}
-          </button>
-        </div>
-
-        <div>
+        <div className="lg:col-span-2">
           <label
             htmlFor="start-date"
-            className="block text-xs font-medium text-zinc-500 dark:text-zinc-400"
+            className="block text-sm font-medium text-zinc-700 dark:text-zinc-300"
           >
-            Start Date (optional)
+            Start Date <span className="text-xs font-normal text-zinc-400">(optional)</span>
           </label>
           <input
             id="start-date"
@@ -135,16 +130,16 @@ export function ReportForm({ submitting, onSubmit }: ReportFormProps) {
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
             disabled={submitting}
-            className="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm text-zinc-900 outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+            className="mt-1.5 h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-900 outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:[color-scheme:dark]"
           />
         </div>
 
-        <div>
+        <div className="lg:col-span-2">
           <label
             htmlFor="end-date"
-            className="block text-xs font-medium text-zinc-500 dark:text-zinc-400"
+            className="block text-sm font-medium text-zinc-700 dark:text-zinc-300"
           >
-            End Date (optional)
+            End Date <span className="text-xs font-normal text-zinc-400">(optional)</span>
           </label>
           <input
             id="end-date"
@@ -152,8 +147,18 @@ export function ReportForm({ submitting, onSubmit }: ReportFormProps) {
             value={endDate}
             onChange={(e) => setEndDate(e.target.value)}
             disabled={submitting}
-            className="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm text-zinc-900 outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+            className="mt-1.5 h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-900 outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:[color-scheme:dark]"
           />
+        </div>
+
+        <div className="sm:col-span-2 lg:col-span-2">
+          <button
+            type="submit"
+            disabled={submitting}
+            className="h-10 w-full rounded-lg bg-zinc-900 px-4 text-sm font-medium text-white transition hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
+          >
+            {submitting ? 'Queueing...' : 'Generate Report'}
+          </button>
         </div>
       </div>
 
