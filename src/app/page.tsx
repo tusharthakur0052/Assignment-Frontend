@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 
 interface HealthStatus {
@@ -75,14 +76,22 @@ export default function Home() {
               Phase 1 — Service &amp; Infrastructure Health Check
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => void handleRefresh()}
-            disabled={loading}
-            className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-zinc-700 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
-          >
-            {loading ? 'Checking...' : 'Refresh'}
-          </button>
+          <div className="flex items-center gap-2">
+            <Link
+              href="/reports"
+              className="rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-800 transition hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-100 dark:hover:bg-zinc-800"
+            >
+              Open Reports
+            </Link>
+            <button
+              type="button"
+              onClick={() => void handleRefresh()}
+              disabled={loading}
+              className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-zinc-700 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
+            >
+              {loading ? 'Checking...' : 'Refresh'}
+            </button>
+          </div>
         </div>
 
         <div className="mt-8 space-y-4">
